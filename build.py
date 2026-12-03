@@ -226,7 +226,7 @@ def wait_box(it, others):
     when = f'{h - 12 if h > 12 else h} ' + ("المسا" if h >= 15 else "الظهر" if h >= 12 else "الصبح")
     lst = json.dumps([[o["n"], at_ms(o), o["title"]] for o in others if o["n"] != n], ensure_ascii=False)
     return (f'<div id="wait" hidden><span class="num">{n:02d}</span>'
-            f'<h1>الكاروسيل {n:02d} <span class="hot">لسا ما نزل</span>.</h1>'
+            f'<h1>{it.get("source_label", "الكاروسيل")} {n:02d} <span class="hot">لسا ما نزل</span>.</h1>'
             f'<p class="lede">بينزل <b></b> الساعة {when}.</p>'
             '<p style="margin-top:22px"><a class="btn" href="https://www.instagram.com/motasem.ai/">تابع motasem.ai عشان ما يفوتك</a></p>'
             '<p class="lede" id="last" hidden style="margin-top:28px">لحد ما ينزل، جرّب: <a></a></p></div>',
