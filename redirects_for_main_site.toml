@@ -44,3 +44,28 @@
   from = "/safi/9"
   to = "/safi/p/9/"
   status = 301
+
+[[redirects]]
+  from = "/safi/10"
+  to = "/safi/p/10/"
+  status = 301
+
+[[redirects]]
+  from = "/safi/11"
+  to = "/safi/p/11/"
+  status = 301
+
+[[redirects]]
+  from = "/safi/12"
+  to = "/safi/p/12/"
+  status = 301
+
+[[redirects]]
+  from = "/safi/13"
+  to = "/safi/p/13/"
+  status = 301
+
+[[redirects]]
+  from = "/safi/14"
+  to = "/safi/p/14/"
+  status = 301
