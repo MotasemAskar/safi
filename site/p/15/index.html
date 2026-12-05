@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>أول مشروع إلك على Claude Projects: الـ Coordinator والـ threads · صافي</title>
+<meta name="description" content="بدل شات واحد طويل بينسى أوله: شات واحد بتحكيله شو بدك، وهو بيوزّع الشغل على threads، كل واحد إله مهمة وحدة. هاي الخطوات من الصفر.">
+<meta property="og:title" content="أول مشروع إلك على Claude Projects: الـ Coordinator والـ threads · صافي"><meta property="og:description" content="بدل شات واحد طويل بينسى أوله: شات واحد بتحكيله شو بدك، وهو بيوزّع الشغل على threads، كل واحد إله مهمة وحدة. هاي الخطوات من الصفر.">
+<meta property="og:type" content="website"><meta property="og:image" content="https://motasem.ai/safi/og.png"><meta property="og:locale" content="ar_JO">
+<meta name="theme-color" content="#F2EFE8">
+<link rel="icon" href="/safi/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/safi/fonts/plex-arabic-bold.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+[hidden]{display:none!important}
+@font-face{font-family:Plex;src:url(/safi/fonts/plex-arabic-regular.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Plex;src:url(/safi/fonts/plex-arabic-bold.woff2) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:Mono;src:url(/safi/fonts/plex-mono-500.woff2) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:Mono;src:url(/safi/fonts/plex-mono-700.woff2) format('woff2');font-weight:700;font-display:swap}
+:root{--paper:#F2EFE8;--ink:#141414;--sig:#FF5A1F;--grid:rgba(201,196,184,.55);--mute:#5E5A52;--line:#C9C4B8;--card:#FBF8F1}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:36px 36px;color:var(--ink);font-family:Plex,system-ui,sans-serif;font-size:18px;line-height:1.7;direction:rtl;min-height:100vh}
+a{color:inherit}
+bdi{unicode-bidi:isolate}
+.cmd{white-space:nowrap;font-weight:700}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:22px 0}
+.brand{font-family:Mono;font-weight:500;font-size:15px;direction:ltr;text-decoration:none}
+.chip{font-family:Mono;font-weight:700;font-size:13px;color:var(--sig);border:2px solid var(--sig);padding:3px 10px;background:var(--paper);direction:ltr;display:inline-block;letter-spacing:.04em}
+.chip.ar{font-family:Plex;direction:rtl;letter-spacing:0}
+.chip.ink{color:var(--ink);border-color:var(--ink)}
+h1{font-size:clamp(40px,9vw,72px);line-height:1.12;font-weight:700;margin:28px 0 14px;text-wrap:balance}
+h2{font-size:24px;line-height:1.3;margin:0 0 14px}
+.lede{font-size:20px;color:#2B2926;max-width:36em;text-wrap:pretty}
+.hot{text-decoration:underline;text-decoration-color:var(--sig);text-decoration-thickness:.12em;text-underline-offset:.18em}
+section{margin:44px 0}
+.go{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:26px;font-size:16px}
+.go input{font-family:Mono;font-size:18px;width:84px;padding:8px 10px;border:2px solid var(--ink);background:#fff;text-align:center;direction:ltr}
+.go button,.btn{font-family:Plex;font-weight:700;font-size:16px;background:var(--ink);color:var(--paper);border:0;padding:10px 18px;cursor:pointer;text-decoration:none;display:inline-block}
+.list{display:grid;gap:18px}
+.card{display:grid;grid-template-columns:auto 1fr;gap:4px 20px;background:var(--card);border:2px solid var(--ink);padding:20px 22px;text-decoration:none;box-shadow:6px 6px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+.card:hover,.card:focus-visible{transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--sig);outline:none}
+.card .n{font-family:Mono;font-weight:700;font-size:44px;line-height:1;color:var(--sig);direction:ltr;grid-row:span 3}
+.card .t{font-weight:700;font-size:21px;line-height:1.35}
+.card .h{font-size:16px;color:var(--mute);line-height:1.6}
+.card .m{display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap}
+.num{font-family:Mono;font-weight:700;font-size:64px;line-height:1;color:var(--sig);direction:ltr;display:inline-block;margin-top:10px}
+.steps{list-style:none;counter-reset:s;display:grid;gap:12px}
+.steps li{counter-increment:s;display:flex;gap:14px;align-items:flex-start}
+.steps li::before{content:counter(s);flex:none;width:34px;height:34px;display:grid;place-items:center;background:var(--ink);color:var(--paper);font-family:Mono;font-weight:700;font-size:16px;margin-top:2px}
+.pbox{background:#fff;border:3px solid var(--ink);box-shadow:8px 8px 0 var(--ink)}
+.pbox .bar{display:flex;justify-content:space-between;align-items:center;background:var(--ink);color:var(--paper);padding:8px 8px 8px 14px;direction:ltr}
+.pbox .bar span{font-family:Mono;font-size:13px;letter-spacing:.08em}
+.pbox .bar span.ar{font-family:Plex;font-size:14px;letter-spacing:0;direction:rtl}
+.copy{font-family:Plex;font-weight:700;font-size:15px;background:var(--sig);color:var(--ink);border:0;padding:6px 16px;cursor:pointer;direction:rtl}
+.copy.done{background:var(--paper)}
+.pbox pre{unicode-bidi:plaintext;font-family:Plex;font-size:17px;line-height:1.85;white-space:pre-wrap;word-wrap:break-word;padding:20px 20px 24px;direction:rtl;text-align:right}
+mark{background:#FFE3D6;color:var(--ink);padding:0 3px;border-bottom:2px solid var(--sig)}
+.hint{font-size:15px;color:var(--mute);margin-top:14px}
+.tape{background:var(--card);padding:18px 22px;transform:rotate(-.6deg);box-shadow:0 2px 0 rgba(0,0,0,.06),0 10px 22px rgba(0,0,0,.07);font-size:17px}
+.tape b{display:block;font-size:15px;color:var(--sig);margin-bottom:4px}
+.shot{max-width:100%;border:2px solid var(--ink);margin-top:16px;background:#fff}
+.nav{display:flex;justify-content:space-between;gap:12px;margin:48px 0 0;font-size:16px}
+.nav a{text-decoration:none;font-weight:700}
+footer{margin:64px 0 0;padding:24px 0 40px;border-top:2px solid var(--ink);font-size:14px;color:var(--mute);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer .brand{color:var(--ink)}
+.skip{position:absolute;right:-9999px}.skip:focus{right:16px;top:8px;background:#fff;padding:6px}
+@media (max-width:520px){body{font-size:17px}.nav{flex-direction:column}.nav a:last-child{align-self:flex-end}.card{grid-template-columns:1fr}.card .n{grid-row:auto;font-size:36px}}
+</style></head>
+<body><a class="skip" href="#main">تخطّى للمحتوى</a>
+<div class="wrap">
+<header class="top"><a class="brand" href="/">motasem.ai</a><a class="chip ar" href="/safi/" style="text-decoration:none">صافي</a></header>
+<main id="main"><div id="wait" hidden><span class="num">15</span><h1>الكاروسيل 15 <span class="hot">لسا ما نزل</span>.</h1><p class="lede">بينزل <b></b> الساعة 3 المسا.</p><p style="margin-top:22px"><a class="btn" href="https://www.instagram.com/motasem.ai/">تابع motasem.ai عشان ما يفوتك</a></p><p class="lede" id="last" hidden style="margin-top:28px">لحد ما ينزل، جرّب: <a></a></p></div><div id="body" hidden><span class="num">15</span> <span class="chip ar">دليل</span><h1>أول مشروع إلك على <bdi>Claude Projects</bdi>: الـ&nbsp;<bdi>Coordinator</bdi> والـ&nbsp;<bdi>threads</bdi></h1><p class="lede">بدل شات واحد طويل بينسى أوله: شات واحد بتحكيله شو بدك، وهو بيوزّع الشغل على <bdi>threads</bdi>، كل واحد إله مهمة وحدة. هاي الخطوات من الصفر.</p><section><h2>الفكرة بسطرين</h2><ol class="steps"><li><span>الـ&nbsp;<bdi>Coordinator</bdi>: شات واحد بالمشروع بتحكيله شو بدك، وهو بيقسّم الشغل وبيجمع النتايج.</span></li><li><span>الـ&nbsp;<bdi>thread</bdi>: جلسة إلها مهمة وحدة وسياقها الخاص، بتشتغل بنفس الوقت مع غيرها وبترجعلك بالخلاصة.</span></li></ol></section><section><h2>الخطوات</h2><ol class="steps"><li><span>افتح مشروع جديد واكتب الهدف بجملة وحدة واضحة. مثال: «بدي خطة محتوى شهر كامل لصفحتي، مع سكربتات أول أسبوع».</span></li><li><span>حط السياق مرة وحدة: ارفع الملفات اللي بتلزم، واكتب تعليمات المشروع (مين إنت، أسلوبك، شو ممنوع). كل <bdi>thread</bdi> جديد بيبلّش منها.</span></li><li><span>احكي للـ <bdi>Coordinator</bdi> المهمة كاملة وخلّيه هو يقسمها. مثال: «ابحث عن أكثر 5 مواضيع بتنسأل بمجالي، واكتبلي 4 سكربتات، ورتّبهم بجدول».</span></li><li><span>خلّي كل <bdi>thread</bdi> بمهمة وحدة. إذا لقيت واحد بيعمل أكثر من إشي، اطلب تقسيمه.</span></li><li><span>اقرأ كل نتيجة قبل ما تعتمدها. الـ&nbsp;<bdi>threads</bdi> بترجعلك بالخلاصة مش بكل خطوة، فإنت المدير اللي بيوافق.</span></li><li><span>ثبّت القرارات: المشروع إله ذاكرة مشتركة، والقرار اللي بتاخده اليوم الـ&nbsp;<bdi>thread</bdi> اللي بكرة بيعرفه. احكيها صريحة: «تذكّر إنّا قررنا…».</span></li><li><span>سكّر اللابتوب بثقة: الـ&nbsp;<bdi>threads</bdi> اللي شغالة على السحابة بتكمّل شغل لما تسكّر.</span></li></ol></section><section><h2>انتبه</h2><ol class="steps"><li><span>الميزة لسا تجريبية (<bdi>beta</bdi>). إذا ما شفتها عندك، لسا ما وصلت لحسابك.</span></li><li><span>كل <bdi>thread</bdi> جلسة كاملة، فالمشروع بيصرف من حد الاستخدام أسرع من الشات العادي. ابدأ بـ 2 أو 3.</span></li><li><span>ما تسلّم إشي ما بتعرف تشرحه. الـ&nbsp;<bdi>AI</bdi> بيشتغل عنك، بس إنت اللي فاهم.</span></li></ol></section><section><h2>المصادر (تأكدنا منها 5 كانون الأول 2026)</h2><ol class="steps"><li><span>إعلان <bdi>Anthropic</bdi> للتصميم الجديد (<bdi>beta</bdi>) يوم 17 أيلول 2026، عن طريق <bdi>Unite.AI</bdi>: <bdi>unite.ai/anthropic-redesigns-claude-code-projects-to-coordinate-agent-threads</bdi></span></li><li><span>توسيعه لخطط <bdi>Team</bdi> و<bdi>Enterprise</bdi> يوم 30 تشرين الثاني 2026: <bdi>unite.ai/anthropic-expands-claude-projects-beta-to-team-and-enterprise-plans</bdi></span></li></ol></section><section><div class="tape"><b>نصيحة</b>ابدأ بمهمة بتعرف شكل نتيجتها، عشان تقدر تحكم إذا الـ&nbsp;<bdi>threads</bdi> اشتغلت صح قبل ما تسلّمها شغل أكبر.</div></section><nav class="nav"><a data-at="1798729200000" hidden href="/safi/p/14/">→ 14 فيديو «لحقنا السلك للقمر» 3D من برومبت واحد</a><a href="/safi/">كل المكتبة ←</a></nav><script>(function(){var next=0;document.querySelectorAll("[data-at]").forEach(function(e){var at=+e.dataset.at;if(Date.now()>=at)e.hidden=false;else if(!next||at<next)next=at});var s=document.getElementById("soon");if(s&&next&&!document.querySelector("a.card:not([hidden])")){s.hidden=false;s.querySelector("b").textContent=new Date(next).toLocaleDateString("ar",{weekday:"long",day:"numeric",month:"long",timeZone:"Asia/Amman"})}})();</script></div><script>(function(){var at=1796558400000,w=document.getElementById("wait"),b=document.getElementById("body");if(Date.now()>=at){b.hidden=false;return}w.hidden=false;w.querySelector("b").textContent=new Date(at).toLocaleDateString("ar",{weekday:"long",day:"numeric",month:"long",timeZone:"Asia/Amman"});var best=null;[[1, 1796310000000, "ملف Word عربي ما بيتخربط"], [2, 1796569200000, "بطّل تكتب برومبتات طويلة: 8 اختصارات بالعربي"], [3, 1796914800000, "خليه يكتب بلهجتك"], [4, 1797174000000, "خليه ينتقدك بجد"], [5, 1797519600000, "عرض PowerPoint عربي ما بيتخربط"], [6, 1797778800000, "الفويس الطويل ← 3 سطور ورد جاهز"], [7, 1798124400000, "كتاب رسمي بالفصحى من حكيك العادي"], [8, 1798383600000, "قرار الـ 20 دولار: مجاني ولا مدفوع؟"], [9, 1798729200000, "سنتك بـ 10 أسئلة، وخطة 2027"], [10, 1796396400000, "فيديو «الحبة العنيدة» 3D من برومبت واحد"], [11, 1797001200000, "فيديو «المعركة على آخر قطعة» 3D من برومبت واحد"], [12, 1797606000000, "فيديو «مين صبغ القمر؟» 3D من برومبت واحد"], [13, 1798210800000, "فيديو «ثانية وحدة قبل الكارثة» 3D من برومبت واحد"], [14, 1798729200000, "فيديو «لحقنا السلك للقمر» 3D من برومبت واحد"]].forEach(function(x){if(Date.now()>=x[1]&&(!best||x[0]>best[0]))best=x});if(best){var p=document.getElementById("last"),a=p.querySelector("a");p.hidden=false;a.href='/safi/p/'+best[0]+'/';a.textContent=(best[0]<10?'0':'')+best[0]+' · '+best[2]}})();</script></main>
+<footer><span>لقيت غلط أو عندك فكرة لعنصر جاي؟ احكيلي على انستغرام.</span><a class="brand" href="https://github.com/MotasemAskar/safi">GitHub ↗</a></footer>
+</div><script>
+document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',async()=>{
+  const t=document.getElementById(b.dataset.for).innerText;
+  try{await navigator.clipboard.writeText(t)}catch(e){const r=document.createRange();r.selectNodeContents(document.getElementById(b.dataset.for));
+    const s=getSelection();s.removeAllRanges();s.addRange(r);document.execCommand('copy');s.removeAllRanges()}
+  b.textContent='انتسخ ✓';b.classList.add('done');setTimeout(()=>{b.textContent='انسخ';b.classList.remove('done')},1800)}));
+const g=document.getElementById('go');if(g)g.addEventListener('submit',ev=>{ev.preventDefault();
+  const v=document.getElementById('gon').value.replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/[۰-۹]/g,d=>d.charCodeAt(0)-1776).replace(/\D/g,'');
+  const n=parseInt(v,10);if(n>0)location.href='/safi/p/'+n+'/'});
+</script></body></html>
