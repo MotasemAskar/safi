@@ -79,3 +79,8 @@
   from = "/safi/16"
   to = "/safi/p/16/"
   status = 301
+
+[[redirects]]
+  from = "/safi/17"
+  to = "/safi/p/17/"
+  status = 301
