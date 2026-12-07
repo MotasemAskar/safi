@@ -222,8 +222,9 @@ def at_ms(it):
 def wait_box(it, others):
     """Before publish_at: show 'not out yet' + date/time + follow button + latest released item, instead of the content."""
     from datetime import datetime
-    n, h = it["n"], datetime.fromisoformat(it["publish_at"]).hour
-    when = f'{h - 12 if h > 12 else h} ' + ("المسا" if h >= 15 else "الظهر" if h >= 12 else "الصبح")
+    t = datetime.fromisoformat(it["publish_at"])
+    n, h = it["n"], t.hour
+    when = f'{h - 12 if h > 12 else h}' + (f':{t.minute:02d}' if t.minute else '') + ' ' + ("المسا" if h >= 15 else "الظهر" if h >= 12 else "الصبح")
     lst = json.dumps([[o["n"], at_ms(o), o["title"]] for o in others if o["n"] != n], ensure_ascii=False)
     return (f'<div id="wait" hidden><span class="num">{n:02d}</span>'
             f'<h1>{it.get("source_label", "الكاروسيل")} {n:02d} <span class="hot">لسا ما نزل</span>.</h1>'
